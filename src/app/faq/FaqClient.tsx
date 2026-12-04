@@ -7,7 +7,6 @@ import PageNav from "@/components/shared/PageNav";
 import PageFooter from "@/components/shared/PageFooter";
 import MobileBottomNav from "@/components/sections/MobileBottomNav";
 import { FAQ_DATA, FAQ_CATEGORIES, BUYER_JOURNEY_STEPS } from "@/data/faqData";
-import { getWhatsAppLink } from "@/data/contactConfig";
 import DigitalIdBooklet from "@/components/faq/DigitalIdBooklet";
 
 const ITEMS_PER_PAGE = 20;
@@ -803,16 +802,12 @@ export default function FaqClient() {
                     SAR {totalAcquisitionCost.toLocaleString()}
                   </span>
                 </div>
-                <a
-                  href={getWhatsAppLink(
-                    `Hello Asaheeb Real Estate, I am evaluating a property transaction of SAR ${propertyPrice.toLocaleString()} (${buyerType === "saudi_gcc" ? "Saudi Citizen" : "Expat Buyer"}). Please advise on curated opportunities.`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/contact"
                   className="px-4 py-2.5 bg-[#B8873B] text-[#0B0C09] font-mono text-xs font-semibold uppercase tracking-wider rounded-lg hover:bg-[#c99544] transition-all text-center whitespace-nowrap"
                 >
                   {isAr ? "استشر مستشارنا" : "Discuss Deal"}
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -875,17 +870,9 @@ export default function FaqClient() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
-            <a
-              href={getWhatsAppLink("Hello Asaheeb Real Estate, I reviewed your Expat Real Estate Guide and would like to speak with an investment advisor.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 bg-[#B8873B] text-[#0B0C09] font-mono text-xs font-semibold uppercase tracking-widest rounded-xl hover:bg-[#c99544] transition-all shadow-lg shadow-[#B8873B]/20 text-center"
-            >
-              {isAr ? "محادثة واتساب فورية" : "WhatsApp Direct Advisory"}
-            </a>
             <Link
               href="/contact"
-              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 border border-white/20 text-[#E8DFCE] font-mono text-xs uppercase tracking-widest rounded-xl hover:bg-white/5 transition-all text-center"
+              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 bg-[#B8873B] text-[#0B0C09] font-mono text-xs font-semibold uppercase tracking-widest rounded-xl hover:bg-[#c99544] transition-all shadow-lg shadow-[#B8873B]/20 text-center"
             >
               {isAr ? "حجز موعد استشارة" : "Schedule Meeting"}
             </Link>

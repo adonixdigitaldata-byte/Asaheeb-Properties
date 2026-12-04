@@ -48,12 +48,12 @@ const contactSchema = {
         "@type": "RealEstateAgent",
         "@id": "https://www.asaheebrealestate.com/#organization",
         "name": "Asaheeb Real Estate",
-        "telephone": "+966565654450",
+        "telephone": "+966573534654",
         "email": "buy@asaheebrealestate.com",
         "contactPoint": [
           {
             "@type": "ContactPoint",
-            "telephone": "+966565654450",
+            "telephone": "+966573534654",
             "contactType": "sales",
             "areaServed": "SA",
             "availableLanguage": ["Arabic", "English"]

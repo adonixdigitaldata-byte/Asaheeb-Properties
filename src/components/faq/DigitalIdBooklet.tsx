@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
-import { getWhatsAppLink } from "@/data/contactConfig";
 
 interface DigitalIdBookletProps {
   isAr: boolean;
@@ -446,11 +445,7 @@ export default function DigitalIdBooklet({ isAr }: DigitalIdBookletProps) {
               </a>
 
               <a
-                href={getWhatsAppLink(
-                  `Hello Asaheeb Real Estate, I reviewed the Saudi Digital ID & Banking Handbook and would like guidance on completing my embassy biometrics and investor account onboarding.`
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/contact"
                 className="flex-1 sm:flex-initial px-3.5 py-2 bg-[#B8873B] hover:bg-[#c99a49] text-[#080907] font-mono text-[10px] tracking-wider uppercase font-bold rounded-xs transition-all text-center shadow-sm"
               >
                 {isAr ? "مساعدة المستشار" : "Advisor Concierge"}

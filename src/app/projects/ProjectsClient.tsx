@@ -11,7 +11,7 @@ import PageFooter from "@/components/shared/PageFooter";
 import MobileBottomNav from "@/components/sections/MobileBottomNav";
 import { ProjectDetail } from "@/types/database";
 import { getOptimizedImageUrl } from "@/lib/cloudinary";
-import { getWhatsAppLink } from "@/data/contactConfig";
+import { PHONE_NUMBER_DISPLAY } from "@/data/contactConfig";
 import { STANDARD_PROPERTY_TYPES, normalizePropertyType, matchesPropertyType } from "@/data/propertyTypes";
 import { ProjectCardPriceAndOffer } from "@/components/shared/ProjectCardPriceAndOffer";
 import { getDiscountStatus } from "@/lib/offerUtils";
@@ -1464,16 +1464,6 @@ export default function ProjectsClient({ initialProjects = [] }: { initialProjec
             >
               {c.ctaBtn}
             </Link>
-
-            <a
-              href={getWhatsAppLink(undefined, undefined, isAr)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto px-8 py-4 border border-[#25D366]/40 text-[#25D366] hover:bg-[#25D366]/10 font-mono text-xs tracking-[0.2em] uppercase font-semibold transition-all duration-300 rounded-sm flex items-center justify-center gap-2"
-            >
-              <span>{isAr ? "تواصل عبر واتساب" : "Chat on WhatsApp"}</span>
-              <span>↗</span>
-            </a>
           </div>
         </div>
       </section>

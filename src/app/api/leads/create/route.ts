@@ -13,8 +13,14 @@ export async function POST(req: Request) {
       property_id,
       interest,
       budget,
+      budget_tier,
+      investment_purpose,
+      planning_timeline,
       source = "PROPERTY_INQUIRY",
+      form_type,
+      message,
       notes,
+      skipEmail = true,
     } = body;
 
     if (!name || !phone) {
@@ -32,18 +38,35 @@ export async function POST(req: Request) {
       );
     }
 
+    const resolvedSource = source || "PROPERTY_INQUIRY";
+    const resolvedFormType =
+      form_type ||
+      (resolvedSource === "EOI_FORM"
+        ? "EOI Landing Page Form"
+        : "Brochure Download / Lead Capture");
+
     const result = await submitWebsiteLead({
       name: name.trim(),
       phone: phoneValidation.formattedInternational || phone.trim(),
-      email,
+      email: email?.trim() || undefined,
       city,
       property_id,
-      interest: interest || (property_id ? `Project: ${property_id}` : "General Property Inquiry"),
-      budget,
-      source: source || "PROPERTY_INQUIRY",
-      form_type: "Brochure Download / Lead Capture",
+      interest:
+        interest ||
+        (property_id
+          ? `Project: ${property_id}`
+          : resolvedSource === "EOI_FORM"
+          ? "EOI Landing Page Registration"
+          : "General Property Inquiry"),
+      budget: budget_tier || budget,
+      budget_tier: budget_tier || budget,
+      investment_purpose,
+      planning_timeline,
+      source: resolvedSource,
+      form_type: resolvedFormType,
+      message,
       notes,
-      skipEmail: true,
+      skipEmail: Boolean(skipEmail),
     });
 
     return NextResponse.json({ success: true, data: result });

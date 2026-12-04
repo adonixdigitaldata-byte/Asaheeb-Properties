@@ -496,130 +496,154 @@ export type { WebsiteInquiryPayload, LeadSubmissionPayload };
  * Submit website lead or property inquiry to Supabase leads table with standard columns and dynamic form_data.
  */
 export async function submitWebsiteLead(payload: WebsiteInquiryPayload) {
-  let stageId: string | null = null;
-  try {
-    const { data: stageData } = await supabase
-      .from("lead_stages")
-      .select("id")
-      .order("sort_order", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-    if (stageData?.id) {
-      stageId = stageData.id;
-    }
-  } catch (e) {
-    // Non-fatal stage lookup
-  }
-
   const messageText = payload.message || payload.notes || "";
-  const interestText = payload.interest || payload.property_id || "Fairmont Residences Rua Al Madinah (Pre-Launch)";
-  const sourceText = (payload.source === "WHATSAPP" || payload.source === "WEBSITE_FORM")
-    ? payload.source
-    : "PROPERTY_INQUIRY";
+  const interestText =
+    payload.interest ||
+    payload.property_id ||
+    (payload.source === "EOI_FORM" ? "EOI Landing Page Registration" : "General Property Inquiry");
+  const sourceText = payload.source?.trim() || "PROPERTY_INQUIRY";
+  const budgetTier = payload.budget_tier || payload.budget || "";
+
+  const formDataPayload: Record<string, any> = {
+    budget: budgetTier,
+    budget_tier: budgetTier,
+    investment_purpose: payload.investment_purpose || "",
+    planning_timeline: payload.planning_timeline || "",
+    message: messageText,
+    notes: messageText,
+    project_name: interestText,
+    property_id: payload.property_id || "",
+    form_type: payload.form_type || sourceText,
+    submitted_at: new Date().toISOString(),
+  };
 
   let dbInserted = false;
+  let rpcResult: {
+    lead_id?: string;
+    is_repeat?: boolean;
+    submission_count?: number;
+    is_priority?: boolean;
+    assigned_agent_id?: string;
+  } | null = null;
 
-  // Tier 1: Try comprehensive payload with form_data JSON
-  const tier1Payload: Record<string, any> = {
-    name: payload.name.trim(),
-    phone: payload.phone?.trim() || null,
-    email: payload.email?.trim() || null,
-    city: payload.city?.trim() || null,
-    interest: interestText,
-    source: sourceText,
-    form_data: {
-      budget: payload.budget || "",
-      message: messageText,
-      notes: messageText,
-      project_name: interestText,
-      property_id: payload.property_id || "",
-      form_type: payload.form_type || sourceText,
-      submitted_at: new Date().toISOString(),
-    },
-  };
-  if (stageId) {
-    tier1Payload.stage_id = stageId;
-  }
-
+  // Primary path: Atomic Supabase RPC `upsert_website_lead` (deduplicates & preserves agent)
   try {
-    const { error: err1 } = await supabase.from("leads").insert([tier1Payload]);
-    if (!err1) {
-      dbInserted = true;
-    } else {
-      console.warn("Tier 1 lead insert error (retrying tier 2):", err1.message);
-
-      // Tier 2: Standard columns without form_data
-      const tier2Payload: Record<string, any> = {
+    const { data: rpcData, error: rpcError } = await supabase.rpc("upsert_website_lead", {
+      payload: {
         name: payload.name.trim(),
         phone: payload.phone?.trim() || null,
         email: payload.email?.trim() || null,
         city: payload.city?.trim() || null,
+        property_id: payload.property_id || null,
         interest: interestText,
+        budget_tier: budgetTier || null,
+        investment_purpose: payload.investment_purpose || null,
+        planning_timeline: payload.planning_timeline || null,
         source: sourceText,
-      };
-      if (stageId) {
-        tier2Payload.stage_id = stageId;
-      }
+        notes: messageText || null,
+        form_data: formDataPayload,
+      },
+    });
 
-      const { error: err2 } = await supabase.from("leads").insert([tier2Payload]);
-      if (!err2) {
+    if (!rpcError && rpcData) {
+      dbInserted = true;
+      rpcResult = rpcData as any;
+    } else if (rpcError) {
+      console.warn("upsert_website_lead RPC note (falling back to direct insert):", rpcError.message);
+    }
+  } catch (rpcErr: any) {
+    console.warn("Exception calling upsert_website_lead RPC:", rpcErr?.message || rpcErr);
+  }
+
+  // Fallback path if RPC is not yet deployed in Supabase
+  if (!dbInserted) {
+    let stageId: string | null = null;
+    try {
+      const { data: stageData } = await supabase
+        .from("lead_stages")
+        .select("id")
+        .order("sort_order", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      if (stageData?.id) {
+        stageId = stageData.id;
+      }
+    } catch {
+      // Non-fatal stage lookup
+    }
+
+    const tier1Payload: Record<string, any> = {
+      name: payload.name.trim(),
+      phone: payload.phone?.trim() || null,
+      email: payload.email?.trim() || null,
+      city: payload.city?.trim() || null,
+      interest: interestText,
+      source: sourceText,
+      form_data: formDataPayload,
+    };
+    if (stageId) {
+      tier1Payload.stage_id = stageId;
+    }
+
+    try {
+      const { error: err1 } = await supabase.from("leads").insert([tier1Payload]);
+      if (!err1) {
         dbInserted = true;
       } else {
-        console.warn("Tier 2 lead insert error (retrying tier 3):", err2.message);
-
-        // Tier 3: Core minimal columns (name, phone, email, source, interest)
-        const tier3Payload: Record<string, any> = {
+        console.warn("Tier 1 lead insert error (retrying tier 2):", err1.message);
+        const tier2Payload: Record<string, any> = {
           name: payload.name.trim(),
           phone: payload.phone?.trim() || null,
           email: payload.email?.trim() || null,
+          city: payload.city?.trim() || null,
           interest: interestText,
           source: sourceText,
         };
+        if (stageId) tier2Payload.stage_id = stageId;
 
-        const { error: err3 } = await supabase.from("leads").insert([tier3Payload]);
-        if (!err3) {
+        const { error: err2 } = await supabase.from("leads").insert([tier2Payload]);
+        if (!err2) {
           dbInserted = true;
         } else {
-          console.warn("Tier 3 lead insert error (retrying tier 4):", err3.message);
-
-          // Tier 4: Bare minimum (name, phone, source)
-          const tier4Payload: Record<string, any> = {
+          const tier3Payload: Record<string, any> = {
             name: payload.name.trim(),
             phone: payload.phone?.trim() || null,
             source: sourceText,
           };
-
-          const { error: err4 } = await supabase.from("leads").insert([tier4Payload]);
-          if (!err4) {
-            dbInserted = true;
-          } else {
-            console.error("All lead insert tiers failed:", err4.message);
-          }
+          const { error: err3 } = await supabase.from("leads").insert([tier3Payload]);
+          if (!err3) dbInserted = true;
+          else console.error("All lead insert tiers failed:", err3.message);
         }
       }
+    } catch (dbErr: any) {
+      console.warn("Exception during fallback Supabase lead insert:", dbErr?.message || dbErr);
     }
-  } catch (dbErr: any) {
-    console.warn("Exception during Supabase lead insert execution:", dbErr?.message || dbErr);
   }
 
-  // Trigger internal email route for all inquiry leads
+  // Trigger internal email route unless explicitly skipped (e.g., EOI & Brochure downloads)
   if (!payload.skipEmail) {
     try {
-      const baseUrl = typeof window !== "undefined"
-        ? window.location.origin
-        : (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000");
+      const baseUrl =
+        typeof window !== "undefined"
+          ? window.location.origin
+          : process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
+      const baseFormType = payload.form_type || sourceText || "Website Lead";
+      const formTypeLabel = rpcResult?.is_repeat
+        ? `[REPEAT #${rpcResult.submission_count}] ${baseFormType}`
+        : baseFormType;
 
       await fetch(`${baseUrl}/api/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          formType: payload.form_type || sourceText || "Website Lead",
+          formType: formTypeLabel,
           projectName: interestText,
           name: payload.name,
           phone: payload.phone,
           email: payload.email,
           interest: interestText,
-          budget: payload.budget,
+          budget: budgetTier,
           message: messageText,
         }),
       });
@@ -628,7 +652,7 @@ export async function submitWebsiteLead(payload: WebsiteInquiryPayload) {
     }
   }
 
-  return { success: true, dbInserted };
+  return { success: true, dbInserted, ...(rpcResult || {}) };
 }
 
 /**

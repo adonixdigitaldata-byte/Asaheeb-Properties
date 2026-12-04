@@ -13,7 +13,6 @@ import {
   getSaturdayToThursdayCycleString,
   ConsultationSettings,
 } from "@/data/consultationConfig";
-import { WHATSAPP_NUMBER } from "@/data/contactConfig";
 
 /* ─── BESPOKE MONOCHROME LUXURY VECTOR ICONS (NO THIRD-PARTY EMOJIS) ─── */
 function SvgShield({ className = "w-4 h-4 text-[#B8873B]" }: { className?: string }) {
@@ -655,28 +654,6 @@ export default function ConsultationClient({ initialSettings }: ConsultationClie
                 <div className="font-mono text-xs uppercase text-[#8C8477] mt-0.5">{isAr ? "مرخص رسمي" : "Certified"}</div>
               </div>
             </div>
-
-            {/* Direct WhatsApp Concierge Link */}
-            <a
-              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                isAr
-                  ? "مرحباً، أود الاستفسار بخصوص حجز جلسة استشارية خاصة مع أ. نبيل."
-                  : "Hello, I would like to inquire regarding reserving a founder advisory session with Nabeel."
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 p-4 rounded-xl border border-[#25D366]/30 bg-[#141B15] text-[#25D366] hover:border-[#25D366] transition-all"
-            >
-              <SvgWhatsApp className="w-5 h-5 fill-[#25D366] shrink-0" />
-              <div className="text-left rtl:text-right">
-                <div className="font-mono text-xs uppercase tracking-wider font-bold">
-                  {isAr ? "التنسيق الفوري عبر واتساب" : "Direct WhatsApp Hotline"}
-                </div>
-                <div className="font-sans text-xs text-[#8C8477] mt-0.5">
-                  {isAr ? "تحدث مع المنسق لمطابقة الأوقات مباشرة" : "Speak to our team before booking"}
-                </div>
-              </div>
-            </a>
           </div>
 
           {/* RIGHT COLUMN: 4-STAGE PROGRESSIVE WIZARD */}
@@ -737,20 +714,6 @@ export default function ConsultationClient({ initialSettings }: ConsultationClie
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                  <a
-                    href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                      isAr
-                        ? `مرحباً، لقد أتممت حجز جلسة استشارية خاصة برقم المرجع: ${bookingResult.bookingReference}. أود تنسيق الموعد.`
-                        : `Hello, I have reserved a VIP session with Nabeel under ref ${bookingResult.bookingReference}. Looking to coordinate meeting timing.`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 py-3.5 rounded-lg bg-[#25D366] text-[#12130F] font-mono text-xs sm:text-sm uppercase font-bold tracking-wider hover:brightness-110 transition-all text-center flex items-center justify-center gap-2"
-                  >
-                    <SvgWhatsApp className="w-4 h-4 sm:w-5 sm:h-5 fill-[#12130F]" />
-                    <span>{isAr ? "تنسيق فوري عبر واتساب" : "Confirm Time on WhatsApp"}</span>
-                  </a>
-
                   <Link
                     href="/projects"
                     className="flex-1 py-3.5 rounded-lg border border-[#B8873B]/40 text-[#E8DFCE] hover:bg-[#B8873B]/10 font-mono text-xs sm:text-sm uppercase tracking-wider text-center transition-all flex items-center justify-center"
@@ -782,20 +745,12 @@ export default function ConsultationClient({ initialSettings }: ConsultationClie
                 </div>
 
                 <div className="pt-2">
-                  <a
-                    href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                      isAr
-                        ? "مرحباً، أود الاستفسار حول موعد فتح حجوزات الاستشارة الخاصة القادمة مع أ. نبيل."
-                        : "Hello, I would like to inquire about the upcoming schedule and priority waitlist for Founder Nabeel advisory sessions."
-                    )}`}
-                    onClick={() => triggerHaptic([20, 40, 20])}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#25D366] text-[#12130F] font-mono text-xs sm:text-sm uppercase font-bold tracking-wider hover:brightness-110 active:scale-[0.98] transition-all shadow-[0_4px_20px_rgba(37,211,102,0.35)] cursor-pointer"
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#B8873B] text-[#12130F] font-mono text-xs sm:text-sm uppercase font-bold tracking-wider hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
                   >
-                    <SvgWhatsApp className="w-4 h-4 fill-[#12130F]" />
-                    <span>{isAr ? "الاستفسار والحجز المسبق عبر واتساب" : "Inquire via WhatsApp Priority Line"}</span>
-                  </a>
+                    <span>{isAr ? "تواصل مع فريق الاستشارات" : "Contact Advisory Team"}</span>
+                  </Link>
                 </div>
               </div>
             ) : (

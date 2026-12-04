@@ -142,51 +142,70 @@ export async function POST(req: Request) {
       console.warn("mortgage_leads table insert attempt:", e?.message);
     }
 
-    // Always ensure lead is recorded in the standard 'leads' table as well
+    // Always ensure lead is recorded in the standard 'leads' table via deduplicating RPC
     try {
-      const generalLeadPayload: Record<string, any> = {
-        name: fullName.trim(),
-        phone: formattedPhone,
-        source: "mortgage_calculator_page",
-        interest: `Mortgage Request — ${bank.nameEn}`,
-        form_data: {
-          form_type: "Mortgage Calculator Lead",
-          bank: bank.nameEn,
-          property_price: price,
-          down_payment: downPaymentAmount,
-          down_payment_pct: Math.round(downPaymentPct * 10) / 10,
-          loan_period_years: loanPeriodYears,
-          applied_rate_pct: appliedRatePct,
-          monthly_instalment: Math.round(calcResult.monthlyInstalment),
-          total_payable: Math.round(calcResult.totalPayableValue),
-          monthly_income: monthlyIncome || null,
-          monthly_obligations: monthlyObligations || null,
-          redf_supported: redfSupported ?? null,
-          is_citizen: Boolean(isCitizen),
-          is_first_home: isCitizen ? (isFirstHome ?? null) : null,
-          submitted_at: new Date().toISOString(),
-        },
+      const mortgageFormData = {
+        form_type: "Mortgage Calculator Lead",
+        bank: bank.nameEn,
+        property_price: price,
+        down_payment: downPaymentAmount,
+        down_payment_pct: Math.round(downPaymentPct * 10) / 10,
+        loan_period_years: loanPeriodYears,
+        applied_rate_pct: appliedRatePct,
+        monthly_instalment: Math.round(calcResult.monthlyInstalment),
+        total_payable: Math.round(calcResult.totalPayableValue),
+        monthly_income: monthlyIncome || null,
+        monthly_obligations: monthlyObligations || null,
+        redf_supported: redfSupported ?? null,
+        is_citizen: Boolean(isCitizen),
+        is_first_home: isCitizen ? (isFirstHome ?? null) : null,
+        submitted_at: new Date().toISOString(),
       };
 
-      const { data: fallbackLead, error: fallbackError } = await supabase
-        .from("leads")
-        .insert([generalLeadPayload])
-        .select("id")
-        .single();
-
-      if (!fallbackError && fallbackLead) {
-        leadSaved = true;
-        if (!savedLeadId) savedLeadId = fallbackLead.id;
-      } else if (fallbackError) {
-        // Fallback without form_data JSON if schema is strict
-        const minimalPayload = {
+      const { data: rpcData, error: rpcErr } = await supabase.rpc("upsert_website_lead", {
+        payload: {
           name: fullName.trim(),
           phone: formattedPhone,
           source: "mortgage_calculator_page",
-          interest: `Mortgage — ${bank.nameEn} (Price: SAR ${price.toLocaleString()}, Mo: SAR ${Math.round(calcResult.monthlyInstalment).toLocaleString()})`,
-        };
-        await supabase.from("leads").insert([minimalPayload]);
+          interest: `Mortgage Request — ${bank.nameEn}`,
+          notes: `Property Price: SAR ${price.toLocaleString("en-US")} | Bank: ${bank.nameEn}`,
+          form_data: mortgageFormData,
+        },
+      });
+
+      if (!rpcErr && rpcData) {
         leadSaved = true;
+        if (!savedLeadId && (rpcData as any)?.lead_id) {
+          savedLeadId = (rpcData as any).lead_id;
+        }
+      } else {
+        const generalLeadPayload: Record<string, any> = {
+          name: fullName.trim(),
+          phone: formattedPhone,
+          source: "mortgage_calculator_page",
+          interest: `Mortgage Request — ${bank.nameEn}`,
+          form_data: mortgageFormData,
+        };
+
+        const { data: fallbackLead, error: fallbackError } = await supabase
+          .from("leads")
+          .insert([generalLeadPayload])
+          .select("id")
+          .single();
+
+        if (!fallbackError && fallbackLead) {
+          leadSaved = true;
+          if (!savedLeadId) savedLeadId = fallbackLead.id;
+        } else if (fallbackError) {
+          const minimalPayload = {
+            name: fullName.trim(),
+            phone: formattedPhone,
+            source: "mortgage_calculator_page",
+            interest: `Mortgage — ${bank.nameEn} (Price: SAR ${price.toLocaleString()}, Mo: SAR ${Math.round(calcResult.monthlyInstalment).toLocaleString()})`,
+          };
+          await supabase.from("leads").insert([minimalPayload]);
+          leadSaved = true;
+        }
       }
     } catch (leadsErr: any) {
       console.warn("CRM leads table backup note:", leadsErr?.message);

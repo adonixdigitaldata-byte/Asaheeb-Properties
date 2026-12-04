@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
-import { PHONE_NUMBER_DISPLAY, WHATSAPP_NUMBER, CONTACT_EMAIL, getWhatsAppLink } from "@/data/contactConfig";
+import { PHONE_NUMBER_DISPLAY, PHONE_NUMBER_TEL, CONTACT_EMAIL } from "@/data/contactConfig";
 
 const NAV_LINKS = [
   { en: "About Us",             ar: "من نحن",           href: "/about" },
@@ -147,11 +147,8 @@ export default function PageFooter() {
               <a href={`mailto:${CONTACT_EMAIL}`} className="block font-sans text-xs sm:text-sm text-[#D4C7B5] hover:text-[#B8873B] transition-colors duration-300 truncate">
                 {CONTACT_EMAIL}
               </a>
-              <a href={`tel:${WHATSAPP_NUMBER}`} className="block font-sans text-xs sm:text-sm text-[#D4C7B5] hover:text-[#B8873B] transition-colors duration-300">
+              <a href={`tel:${PHONE_NUMBER_TEL}`} className="block font-sans text-xs sm:text-sm text-[#D4C7B5] hover:text-[#B8873B] transition-colors duration-300" dir="ltr">
                 {PHONE_NUMBER_DISPLAY}
-              </a>
-              <a href={getWhatsAppLink(undefined, undefined, isAr)} target="_blank" rel="noopener noreferrer" className="block font-sans text-xs sm:text-sm text-[#25D366] hover:opacity-80 transition-opacity duration-300 font-medium">
-                {isAr ? "واتساب — رد فوري" : "WhatsApp — Instant"}
               </a>
             </div>
             <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[#C5BCAD] mb-1">

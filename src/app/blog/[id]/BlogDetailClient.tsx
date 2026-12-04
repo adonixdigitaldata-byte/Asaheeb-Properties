@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { LanguageProvider, useLanguage } from "@/context/LanguageContext";
-import { getWhatsAppLink } from "@/data/contactConfig";
 import PageNav from "@/components/shared/PageNav";
 import PageFooter from "@/components/shared/PageFooter";
 import MobileBottomNav from "@/components/sections/MobileBottomNav";
@@ -358,16 +357,6 @@ export function BlogDetailView({ post }: { post: BlogDetail | null }) {
               >
                 {isAr ? "تواصل معنا الآن" : "Book Advisory Session"}
               </Link>
-              <a
-                href={getWhatsAppLink(undefined, undefined, isAr)}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cta="blog-whatsapp-direct"
-                data-article-id={post.id}
-                className="w-full sm:w-auto px-8 py-4 font-mono text-[11px] tracking-[0.2em] uppercase border border-[#25D366] text-[#25D366] hover:bg-[#25D366]/10 transition-all duration-300 font-semibold"
-              >
-                {isAr ? "محادثة واتساب" : "WhatsApp Instant Reply"}
-              </a>
             </div>
           </div>
 

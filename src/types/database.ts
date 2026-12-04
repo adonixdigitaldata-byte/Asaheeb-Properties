@@ -208,9 +208,21 @@ export interface WebsiteInquiryPayload {
   city?: string;
   property_id?: string; // e.g. "shurfah"
   interest?: string; // e.g. "Shurfah (شرفة)" or "Apartments"
-  budget?: string; // e.g. "Under SAR 1M"
+  budget?: string; // e.g. "Under SAR 500K"
+  budget_tier?: string;
+  investment_purpose?: "End Use" | "Investment" | string;
+  planning_timeline?: "Immediately" | "Within a Month" | "1 to 3 Months" | "> 3 Months" | string;
   message?: string;
-  source?: "WEBSITE_FORM" | "PROPERTY_INQUIRY" | "WHATSAPP";
+  source?:
+    | "WEBSITE_FORM"
+    | "PROPERTY_INQUIRY"
+    | "BROCHURE_DOWNLOAD"
+    | "EOI_FORM"
+    | "WHATSAPP"
+    | "PROPERTY_AI_AGENT"
+    | "MORTGAGE_CALCULATOR"
+    | "mortgage_calculator_page"
+    | string;
   form_type?: string;
   notes?: string;
   skipEmail?: boolean;

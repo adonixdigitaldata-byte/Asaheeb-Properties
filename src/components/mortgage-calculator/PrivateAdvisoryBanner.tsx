@@ -71,15 +71,6 @@ export default function PrivateAdvisoryBanner({
             >
               {isRTL ? "تواصل مع مستشار خاص ↗" : "Consult a Specialist ↗"}
             </button>
-            <a
-              href="https://wa.me/966500000000"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-6 py-3.5 font-mono text-[11px] tracking-[0.2em] uppercase font-semibold text-[#E8DFCE] border border-[rgba(184,135,59,0.3)] hover:border-[#B8873B] hover:text-[#B8873B] transition-all text-center flex items-center justify-center gap-2"
-            >
-              <span>WhatsApp</span>
-              <span>↗</span>
-            </a>
           </div>
         </div>
       </motion.div>

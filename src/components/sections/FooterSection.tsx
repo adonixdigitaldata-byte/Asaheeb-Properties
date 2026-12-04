@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-import { PHONE_NUMBER_DISPLAY, WHATSAPP_NUMBER, CONTACT_EMAIL, getWhatsAppLink } from "@/data/contactConfig";
+import { PHONE_NUMBER_DISPLAY, PHONE_NUMBER_TEL, CONTACT_EMAIL } from "@/data/contactConfig";
 
 const NAV_LINKS = [
   { en: "What We Do", ar: "ماذا نفعل", href: "#section-what-we-do" },
@@ -127,18 +127,11 @@ export default function FooterSection() {
                 {CONTACT_EMAIL}
               </a>
               <a
-                href={`tel:${WHATSAPP_NUMBER}`}
+                href={`tel:${PHONE_NUMBER_TEL}`}
+                dir="ltr"
                 className="block font-sans text-sm text-[#D4C7B5] hover:text-[#B8873B] transition-colors duration-300"
               >
                 {PHONE_NUMBER_DISPLAY}
-              </a>
-              <a
-                href={getWhatsAppLink(undefined, undefined, isAr)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block font-sans text-sm text-[#25D366] hover:opacity-80 transition-opacity duration-300 font-medium"
-              >
-                {isAr ? "واتساب — رد فوري" : "WhatsApp — Instant Reply"}
               </a>
             </div>
 

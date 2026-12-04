@@ -103,7 +103,7 @@ const organizationSchema = {
       "logo": "https://www.asaheebrealestate.com/icon.png",
       "image": "https://www.asaheebrealestate.com/images/og-image.jpg",
       "description": "Premier Saudi real estate brokerage and advisory firm specializing in Vision 2030 residential, commercial land, and off-plan investment properties in Jeddah, Riyadh, and Madinah.",
-      "telephone": "+966565654450",
+      "telephone": "+966573534654",
       "email": "buy@asaheebrealestate.com",
       "address": {
         "@type": "PostalAddress",

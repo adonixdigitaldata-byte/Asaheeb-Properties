@@ -4,7 +4,6 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-import { getWhatsAppLink } from "@/data/contactConfig";
 import PageNav from "@/components/shared/PageNav";
 import PageFooter from "@/components/shared/PageFooter";
 
@@ -167,18 +166,12 @@ export default function NewLaunchesClient() {
             </p>
           </div>
 
-          <a
-            href={getWhatsAppLink(
-              "Hello Asaheeb Real Estate, I would like to inquire about upcoming pre-launches and exclusive luxury property allocations.",
-              "مرحباً أصاهيب العقارية، أود الاستفسار عن المشاريع العقارية الجديدة وفرص الحجز المبكر الحصرية.",
-              isAr
-            )}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-6 py-3 rounded-sm bg-[#25D366] text-[#0D0E0B] font-mono text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-all whitespace-nowrap"
+          <Link
+            href="/contact"
+            className="px-6 py-3 rounded-sm bg-[#B8873B] text-[#0D0E0B] font-mono text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-all whitespace-nowrap"
           >
-            {isAr ? "تواصل مع المستشار" : "WhatsApp Advisory"}
-          </a>
+            {isAr ? "تواصل مع المستشار" : "Speak with an Advisor"}
+          </Link>
         </div>
       </div>
     </main>
